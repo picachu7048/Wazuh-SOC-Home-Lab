@@ -3,15 +3,17 @@
 **Windows 11 endpoint monitoring with Wazuh 5.0.0 on Ubuntu 24.04 LTS**  
 VirtualBox · 27 and 28 December 2026 · [Raj Kumar](https://github.com/picachu7048)
 
-I built a single-node Wazuh lab and enrolled the Windows laptop hosting the VM as its first monitored endpoint. I followed three findings back to their sources. One I could verify from Windows, one needed more context, and one led to a specific package update.
+I built a single-node Wazuh lab and enrolled the Windows laptop hosting the VM as its first monitored endpoint. I checked a password policy directly in Windows, investigated a change to a Volume Shadow Copy registry value and traced a critical vulnerability to a Python package.
+
+**[Build and troubleshoot the lab](SETUP.md)** · **[Explore the endpoint and hunt for events](MONITORING.md)**
 
 ## Investigation results
 
 | Question | Evidence | Decision |
 | --- | --- | --- |
-| Did Windows remember previous passwords? | CIS check `26000` failed. Windows reported `None` for password history. | Confirmed a local policy gap against the selected benchmark. |
-| Did a registry change mean someone deleted shadow copies? | File Integrity Monitoring recorded a change under `VSS\Diag\VolSnap` mapped to ATT&CK `T1112`. | The change is real. Its cause and impact remain open. |
-| Which package should I check first? | Wazuh matched `certifi 2025.6.15` to `CVE-2026-144304` with a 9.1 score. | Identify the Python environment, then update and rescan. Patch status is unverified. |
+| [Did Windows remember previous passwords?](PASSWORD-POLICY.md) | CIS check `26000` failed. Windows reported `None` for password history. | Confirmed a local policy gap against the selected benchmark. |
+| [Did a registry change mean someone deleted shadow copies?](REGISTRY.md) | File Integrity Monitoring recorded a change under `VSS\Diag\VolSnap` mapped to ATT&CK `T1112`. | The change is real. Its cause and impact remain open. |
+| [Which Python package needs an update?](VULNERABILITY.md) | Wazuh matched `certifi 2025.6.15` to `CVE-2026-144304` with a 9.1 score. | Identify the Python environment, then update and rescan. Patch status is unverified. |
 
 ## How telemetry reached the dashboard
 
@@ -48,4 +50,8 @@ The critical package matches and the absence of critical hunting hits can coexis
 
 The dashboard became unreachable after a Wi-Fi switch. I had already seen the VM receive different addresses during setup. A stale host mapping was a plausible explanation. I did not capture the post-switch service state or verify recovery. The results here describe the earlier working session.
 
-I kept credentials, enrollment tokens, private addresses, personal directories and host-specific identifiers out of the published evidence.
+The [recovery checklist](SETUP.md#5-recovery-checklist-for-the-later-wi-fi-change) starts with the VM and checks the browser and agent paths separately.
+
+## Evidence and scope
+
+Each case includes excerpts from my own captures, the decision I could support and what would close the remaining questions. I cropped the screenshots to keep the relevant fields readable and exclude credentials, enrollment tokens, local IP addresses, personal paths and device identifiers. Some excerpts are in grayscale. The clock values follow the dashboard display.
