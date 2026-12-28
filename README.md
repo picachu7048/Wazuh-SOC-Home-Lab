@@ -1,21 +1,50 @@
-# Wazuh SOC Home Lab
+<h1 align="center">🛡️ Wazuh SOC Home Lab</h1>
 
-**Windows 11 endpoint monitoring with Wazuh 5.0.0 on Ubuntu 24.04 LTS**  
-VirtualBox · 27 and 28 December 2026 · [Raj Kumar](https://github.com/picachu7048)
+<p align="center">
+  <strong>Windows endpoint monitoring, alert triage and vulnerability assessment</strong><br>
+  <a href="https://github.com/picachu7048">Raj Kumar</a> &nbsp;·&nbsp; 27–28 December 2026
+</p>
 
-I built a single-node Wazuh lab and enrolled the Windows laptop hosting the VM as its first monitored endpoint. I checked a password policy directly in Windows, investigated a change to a Volume Shadow Copy registry value and traced a critical vulnerability to a Python package.
+<p align="center">
+  <a href="SETUP.md"><strong>⚙️ Setup guide</strong></a> &nbsp; · &nbsp;
+  <a href="MONITORING.md"><strong>🔍 Threat hunting</strong></a> &nbsp; · &nbsp;
+  <a href="SETUP.md#5-recovery-checklist-for-the-later-wi-fi-change"><strong>🧰 Recovery checklist</strong></a>
+</p>
 
-**[Build and troubleshoot the lab](SETUP.md)** · **[Explore the endpoint and hunt for events](MONITORING.md)**
+## 💻 Tech Stack
 
-## Investigation results
+![Wazuh 5.0.0](https://img.shields.io/badge/Wazuh%205.0.0-0068B4?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEyIDEgMiA1djZjMCA2IDUgMTAgMTAgMTIgNS0yIDEwLTYgMTAtMTJWNVpNNiAxMWwyLTIgMyAzIDUtNSAyIDItNyA3WiIvPjwvc3ZnPg%3D%3D)
+![Windows 11](https://img.shields.io/badge/Windows%2011-137DD0?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEgM2w5LTF2OUgxWm0xMC0xIDEyLTJ2MTFIMTFaTTEgMTJoOXY5bC05LTFabTEwIDBoMTJ2MTJsLTEyLTJaIi8%2BPC9zdmc%2B)
+![Ubuntu 24.04](https://img.shields.io/badge/Ubuntu%2024.04-D74615?style=for-the-badge&logo=ubuntu&logoColor=white)
+![VirtualBox](https://img.shields.io/badge/VirtualBox-354D70?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTEyIDAgMSA1djE0bDExIDUgMTEtNVY1Wk01IDZsNy0zIDcgMy03IDNabS0xIDIgNyAzdjlsLTctM1ptOSAzIDctM3Y5bC03IDNaIi8%2BPC9zdmc%2B)
+![PowerShell](https://img.shields.io/badge/PowerShell-6243A8?style=for-the-badge&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI%2BPHBhdGggZmlsbD0id2hpdGUiIGZpbGwtcnVsZT0iZXZlbm9kZCIgZD0iTTUgM2gxOWwtNSAxOEgwWk05IDYgNyA4bDQgNC02IDQgMiAyIDgtNlptMiAxMHYyaDZ2LTJaIi8%2BPC9zdmc%2B)
+![Bash](https://img.shields.io/badge/Bash-087B61?style=for-the-badge&logo=gnubash&logoColor=white)
 
-| Question | Evidence | Decision |
-| --- | --- | --- |
-| [Did Windows remember previous passwords?](PASSWORD-POLICY.md) | CIS check `26000` failed. Windows reported `None` for password history. | Confirmed a local policy gap against the selected benchmark. |
-| [Did a registry change mean someone deleted shadow copies?](REGISTRY.md) | File Integrity Monitoring recorded a change under `VSS\Diag\VolSnap` mapped to ATT&CK `T1112`. | The change is real. Its cause and impact remain open. |
-| [Which Python package needs an update?](VULNERABILITY.md) | Wazuh matched `certifi 2025.6.15` to `CVE-2026-144304` with a 9.1 score. | Identify the Python environment, then update and rescan. Patch status is unverified. |
+I ran Wazuh in an Ubuntu VM and monitored the Windows laptop hosting it. I followed three findings from the dashboard back to the evidence on the endpoint.
 
-## How telemetry reached the dashboard
+## 🔎 Investigations
+
+| Case report | What I found | Decision |
+| :--- | :--- | :--- |
+| [**01 · Password history**](PASSWORD-POLICY.md) | CIS check `26000` failed. Windows reported `None` for password history. | 🟢 **Verified** · The local policy fell short of the selected benchmark. |
+| [**02 · Registry change**](REGISTRY.md) | Wazuh mapped a change under `VSS\Diag\VolSnap` to MITRE ATT&CK `T1112`. | 🟠 **Open** · The event alone could not establish whether anyone deleted shadow copies. |
+| [**03 · Critical CVE**](VULNERABILITY.md) | Wazuh matched `certifi 2025.6.15` to `CVE-2026-144304` with a score of **9.1**. | 🔴 **Update needed** · Check the Python environment, patch and rescan. Remediation remains unverified. |
+
+## 📊 Dashboard snapshot
+
+![Agent summary with one active Windows endpoint in the default group and no disconnected agents](https://github.com/user-attachments/assets/eda04eb9-8330-424f-aa23-ede8f5075b7e)
+
+| Dashboard view | Observation | Breakdown |
+| --- | ---: | --- |
+| Configuration assessment | **25.793%** passed | 122 passed · 351 failed · 9 N/A |
+| Threat hunting | **81** findings | 61 medium · 10 low · 10 informational |
+| Vulnerability detection | **330** matches | 4 critical · 191 high · 126 medium · 9 low |
+
+**Why four critical vulnerabilities and zero critical hunting hits?** The vulnerability scan compared installed packages with known advisories. Threat Hunting counted events that matched detection rules during the selected 24 hours.
+
+The configuration score uses the CIS Windows 11 Enterprise benchmark against a Windows 11 Home endpoint. I checked the [password history finding](PASSWORD-POLICY.md) directly with `net accounts`.
+
+## 🌐 Lab architecture
 
 ```mermaid
 flowchart TB
@@ -30,28 +59,31 @@ flowchart TB
     end
     Agent -->|TCP 1517| Manager
     Browser -->|HTTPS 443| Dashboard
+
+    classDef endpoint fill:#123A60,stroke:#459DE4,color:#FFFFFF
+    classDef server fill:#084D48,stroke:#2BBFA5,color:#FFFFFF
+    classDef client fill:#493486,stroke:#AB94F4,color:#FFFFFF
+    class OS,Agent endpoint
+    class Manager,Indexer server
+    class Browser,Dashboard client
 ```
 
-The browser and the agent used different connections to the same VM. Getting a dashboard login working only proved the browser path. The useful milestone was seeing **one active agent**, then finding inventory and registry events associated with agent `001`.
+The browser reached the dashboard over HTTPS on port `443`. The agent sent telemetry to the manager on port `1517`. To verify both paths, I checked that agent `001` was active and opened its inventory and registry events in the dashboard.
 
-![Agent summary with one active Windows endpoint in the default group and no disconnected agents](https://github.com/user-attachments/assets/eda04eb9-8330-424f-aa23-ede8f5075b7e)
+## 🧰 Recovery notes
 
-## What I measured
+The dashboard became unreachable after a Wi-Fi switch. The VM had received different addresses during setup, so a stale host mapping was one possible cause. I could not verify the service state or recovery after the switch. The captures above show the earlier working session.
 
-| Dashboard view | Observation | Interpretation |
-| --- | ---: | --- |
-| Security Configuration Assessment | 122 passed, 351 failed, 9 N/A | 25.793% of applicable checks passed against the selected Enterprise benchmark. The endpoint ran Home. |
-| Threat Hunting | 81 findings | 61 medium, 10 low, 10 informational. No high or critical hits in this view. |
-| Vulnerability Detection | 330 matches | 4 critical, 191 high, 126 medium, 9 low. This view measures software exposure. |
+[**Open the recovery checklist →**](SETUP.md#5-recovery-checklist-for-the-later-wi-fi-change)
 
-The critical package matches and the absence of critical hunting hits can coexist. One view asks whether an installed version has a known vulnerability. The other asks which events matched detection rules during a time window.
+<details>
+<summary><strong>📷 Evidence and privacy</strong></summary>
 
-## Where the lab stopped
+The six pages use 14 excerpts from my own lab captures. I cropped them to keep the relevant fields readable and exclude credentials, enrollment tokens, local IP addresses, personal paths and device identifiers. Some excerpts are in grayscale. Times follow the dashboard display.
 
-The dashboard became unreachable after a Wi-Fi switch. I had already seen the VM receive different addresses during setup. A stale host mapping was a plausible explanation. I did not capture the post-switch service state or verify recovery. The results here describe the earlier working session.
+</details>
 
-The [recovery checklist](SETUP.md#5-recovery-checklist-for-the-later-wi-fi-change) starts with the VM and checks the browser and agent paths separately.
+## 👨‍💻 More from Raj
 
-## Evidence and scope
-
-Each case includes excerpts from my own captures, the decision I could support and what would close the remaining questions. I cropped the screenshots to keep the relevant fields readable and exclude credentials, enrollment tokens, local IP addresses, personal paths and device identifiers. Some excerpts are in grayscale. The clock values follow the dashboard display.
+[![GitHub](https://img.shields.io/badge/GitHub-24292F?style=flat&logo=github&logoColor=white)](https://github.com/picachu7048)
+[![Toolbox](https://img.shields.io/badge/Toolbox-097151?style=flat&logo=android&logoColor=white)](https://github.com/picachu7048/Toolbox)
