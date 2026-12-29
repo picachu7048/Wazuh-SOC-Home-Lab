@@ -1,5 +1,7 @@
 <h1 align="center">🛡️ Wazuh SOC Home Lab</h1>
 
+<p align="center"><a href="https://raj-kumar-soc-portfolio.adorablemarch128.chatgpt.site/#wazuh"><strong>View Wazuh SOC Home Lab on my portfolio</strong></a></p>
+
 <p align="center">
   <strong>Windows endpoint monitoring, alert triage and vulnerability assessment</strong><br>
   <a href="https://github.com/picachu7048">Raj Kumar</a> &nbsp;·&nbsp; 27–28 December 2026
