@@ -1,6 +1,8 @@
 <h1 align="center">🛡️ Wazuh SOC Home Lab</h1>
 
-<p align="center"><a href="https://raj-kumar-soc-portfolio.adorablemarch128.chatgpt.site/#wazuh"><strong>View Wazuh SOC Home Lab on my portfolio</strong></a></p>
+<p align="center"><a href="https://picachu7048.github.io/#wazuh"><strong>View Wazuh SOC Home Lab on my portfolio</strong></a></p>
+
+<p align="center"><strong>Medium</strong> &nbsp;·&nbsp; <a href="https://medium.com/@picachuarmy199114/why-wazuh-showed-4-critical-vulnerabilities-and-0-critical-alerts-22ab72f0162e">Why Wazuh Showed 4 Critical Vulnerabilities and 0 Critical Alerts</a></p>
 
 <p align="center">
   <strong>Windows endpoint monitoring, alert triage and vulnerability assessment</strong><br>
